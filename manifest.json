@@ -1,0 +1,39 @@
+{
+  "name": "XLSTRUCT Obra",
+  "short_name": "XLSTRUCT Obra",
+  "description": "Registo rápido de informação em obra: faturas, diário de obra, materiais, incidências e clientes. Funciona offline.",
+  "start_url": "./index.html",
+  "id": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121826",
+  "theme_color": "#121826",
+  "orientation": "portrait-primary",
+  "lang": "pt-PT",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

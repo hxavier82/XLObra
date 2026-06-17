@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>XLSTRUCT Obra</title>
+<meta name="description" content="Registo rápido de informação em obra, 100% offline.">
+<meta name="theme-color" content="#121826">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">XLSTRUCT <span>OBRA</span></div>
+  <div id="indicador-offline" class="badge-offline" hidden>SEM LIGAÇÃO</div>
+</header>
+
+<main id="app">
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section id="screen-dashboard" class="screen active">
+    <button id="btn-novo-registo-principal" class="btn-grande btn-principal">
+      <span class="icon">＋</span> Novo Registo
+    </button>
+
+    <div class="grid-stats" id="grid-stats">
+      <div class="stat-card">
+        <div class="stat-valor" id="stat-total-registos">0</div>
+        <div class="stat-label">Registos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-valor" id="stat-faturas">0</div>
+        <div class="stat-label">Faturas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-valor" id="stat-incidencias">0</div>
+        <div class="stat-label">Incidências</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-valor" id="stat-obras-ativas">0</div>
+        <div class="stat-label">Obras ativas</div>
+      </div>
+    </div>
+
+    <h2 class="titulo-secao">Registos por obra</h2>
+    <div id="lista-registos-por-obra" class="lista-cartoes"></div>
+
+    <h2 class="titulo-secao">Últimos registos</h2>
+    <div id="lista-ultimos-registos" class="lista-cartoes"></div>
+  </section>
+
+  <!-- ===================== OBRAS ===================== -->
+  <section id="screen-obras" class="screen">
+    <button id="btn-nova-obra" class="btn-grande btn-principal">
+      <span class="icon">＋</span> Nova Obra
+    </button>
+
+    <div class="filtro-tabs" id="filtro-obras-tabs">
+      <button class="tab-btn active" data-filtro="ativa">Ativas</button>
+      <button class="tab-btn" data-filtro="arquivada">Arquivadas</button>
+      <button class="tab-btn" data-filtro="todas">Todas</button>
+    </div>
+
+    <div id="lista-obras" class="lista-cartoes"></div>
+  </section>
+
+  <!-- ===================== NOVO REGISTO ===================== -->
+  <section id="screen-novo-registo" class="screen">
+    <h2 class="titulo-secao">Novo Registo</h2>
+
+    <form id="form-registo">
+      <label class="campo-label" for="registo-obra">Obra</label>
+      <select id="registo-obra" class="campo-select" required></select>
+
+      <label class="campo-label">Categoria</label>
+      <div class="grupo-categorias" id="grupo-categorias">
+        <button type="button" class="btn-categoria" data-categoria="Fatura">🧾<br>Fatura</button>
+        <button type="button" class="btn-categoria" data-categoria="Diário de Obra">📓<br>Diário de Obra</button>
+        <button type="button" class="btn-categoria" data-categoria="Material">📦<br>Material</button>
+        <button type="button" class="btn-categoria" data-categoria="Incidência">⚠️<br>Incidência</button>
+        <button type="button" class="btn-categoria" data-categoria="Cliente">🤝<br>Cliente</button>
+      </div>
+
+      <label class="campo-label" for="valor">Valor (€)</label>
+      <input type="number" id="valor" class="campo-input" step="0.01" placeholder="0,00">
+      <label class="campo-label">Fotografia</label>
+      <div class="bloco-foto">
+        <input type="file" id="input-foto" accept="image/*" capture="environment" hidden>
+        <button type="button" id="btn-tirar-foto" class="btn-grande btn-secundario">📷 Tirar Fotografia</button>
+        <div id="preview-foto-wrap" class="preview-foto-wrap" hidden>
+          <img id="preview-foto" alt="Pré-visualização da fotografia">
+          <button type="button" id="btn-remover-foto" class="btn-remover-foto">✕ Remover</button>
+        </div>
+      </div>
+
+      <label class="campo-label" for="registo-nota">Nota</label>
+      <textarea id="registo-nota" class="campo-textarea" rows="4" placeholder="Escreva uma nota (opcional)..."></textarea>
+
+      <div class="acoes-form">
+        <button type="button" id="btn-cancelar-registo" class="btn-grande btn-cancelar">Cancelar</button>
+        <button type="submit" id="btn-guardar-registo" class="btn-grande btn-principal">Guardar Registo</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===================== PESQUISA ===================== -->
+  <section id="screen-pesquisa" class="screen">
+    <h2 class="titulo-secao">Pesquisar Registos</h2>
+
+    <div class="bloco-filtros">
+      <select id="pesquisa-obra" class="campo-select">
+        <option value="">Todas as obras</option>
+      </select>
+      <select id="pesquisa-categoria" class="campo-select">
+        <option value="">Todas as categorias</option>
+        <option value="Fatura">Fatura</option>
+        <option value="Diário de Obra">Diário de Obra</option>
+        <option value="Material">Material</option>
+        <option value="Incidência">Incidência</option>
+        <option value="Cliente">Cliente</option>
+      </select>
+      <input type="search" id="pesquisa-palavra" class="campo-input" placeholder="Palavra-chave na nota...">
+    </div>
+
+    <div id="contagem-resultados" class="contagem-resultados"></div>
+    <div id="lista-resultados-pesquisa" class="lista-cartoes"></div>
+  </section>
+
+  <!-- ===================== EXPORTAR ===================== -->
+  <section id="screen-exportar" class="screen">
+    <h2 class="titulo-secao">Exportar Dados</h2>
+
+    <button id="btn-export-csv" class="btn-grande btn-secundario">⬇ Exportar CSV</button>
+    <button id="btn-export-excel" class="btn-grande btn-secundario">⬇ Exportar Excel (.xls)</button>
+    <button id="btn-export-json" class="btn-grande btn-secundario">⬇ Backup Completo (JSON)</button>
+
+    <h2 class="titulo-secao">Restaurar Backup</h2>
+    <input type="file" id="input-importar-json" accept="application/json" hidden>
+    <button id="btn-importar-json" class="btn-grande btn-cancelar">⬆ Importar Backup JSON</button>
+
+    <h2 class="titulo-secao">Armazenamento</h2>
+    <div id="bloco-armazenamento" class="bloco-armazenamento"></div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-screen="dashboard">
+    <span class="nav-icon">🏠</span><span>Início</span>
+  </button>
+  <button class="nav-btn" data-screen="obras">
+    <span class="nav-icon">🏗️</span><span>Obras</span>
+  </button>
+  <button class="nav-btn nav-fab" data-screen="novo-registo">
+    <span class="nav-icon">＋</span>
+  </button>
+  <button class="nav-btn" data-screen="pesquisa">
+    <span class="nav-icon">🔍</span><span>Pesquisa</span>
+  </button>
+  <button class="nav-btn" data-screen="exportar">
+    <span class="nav-icon">📤</span><span>Exportar</span>
+  </button>
+</nav>
+
+<!-- ===================== MODAL OBRA (criar/editar) ===================== -->
+<div id="modal-obra" class="modal-overlay" hidden>
+  <div class="modal-caixa">
+    <h2 id="modal-obra-titulo" class="titulo-secao">Nova Obra</h2>
+    <form id="form-obra">
+      <input type="hidden" id="obra-id">
+      <label class="campo-label" for="obra-nome">Nome da Obra *</label>
+      <input type="text" id="obra-nome" class="campo-input" required>
+
+      <label class="campo-label" for="obra-cliente">Cliente</label>
+      <input type="text" id="obra-cliente" class="campo-input">
+
+      <label class="campo-label" for="obra-localizacao">Localização</label>
+      <input type="text" id="obra-localizacao" class="campo-input">
+
+      <label class="campo-label" for="obra-data-inicio">Data de Início</label>
+      <input type="date" id="obra-data-inicio" class="campo-input">
+
+      <label class="campo-label" for="obra-notas">Notas</label>
+      <textarea id="obra-notas" class="campo-textarea" rows="3"></textarea>
+
+      <div class="acoes-form">
+        <button type="button" id="btn-cancelar-obra" class="btn-grande btn-cancelar">Cancelar</button>
+        <button type="submit" class="btn-grande btn-principal">Guardar Obra</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL VER REGISTO ===================== -->
+<div id="modal-registo" class="modal-overlay" hidden>
+  <div class="modal-caixa">
+    <h2 class="titulo-secao">Detalhe do Registo</h2>
+    <div id="modal-registo-conteudo"></div>
+    <div class="acoes-form">
+      <button type="button" id="btn-eliminar-registo" class="btn-grande btn-perigo">🗑 Eliminar</button>
+      <button type="button" id="btn-fechar-modal-registo" class="btn-grande btn-cancelar">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast de confirmação -->
+<div id="toast" class="toast" hidden></div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
